@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Mi barrio · Übungsseite Spanisch</title>
+<style>
+:root{
+  --bg:#fbf6ee;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#c8102e;--acc2:#a00d25;--accSoft:#fdeaec;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#c98a00;--goldSoft:#fff4cf;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#fbf6eee8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+.accents{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px}.accents button{min-width:40px;border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:6px 10px;font-weight:700;font-size:17px}.accents button:hover{background:var(--accSoft);border-color:var(--acc)}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "spanisch-mi-barrio",
+  subject: "Spanisch · Klasse 11 · 1. Lernjahr",
+  title: "Mi barrio",
+  intro: "¡Hola! Hier trainierst du alles rund um dein Viertel: Orte, hay / está / están, wo etwas liegt, und wie du dein barrio beschreibst. Mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert. Für á, é, ñ, ¿ … gibt es unter jedem Eingabefeld Knöpfe.",
+  teacher: "¡A practicar!",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Básico",   text:"Basis: Wörter und Regeln sicher üben", xp:10, icon:"🌱"},
+    standard: {name:"Medio",    text:"Standard: typische Sätze",            xp:15, icon:"⚡"},
+    profi:    {name:"Avanzado", text:"Profi: knifflig – für Ehrgeizige",    xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"lugares", icon:"🏘️", title:"Los lugares del barrio", sub:"Orte im Viertel",
+      basis:[
+        {type:"choice", q:"„die Bäckerei“ heißt …", options:["la panadería","la farmacia","la biblioteca"], a:0, hint:"Pan = Brot.", explain:"la panadería = die Bäckerei (el pan = das Brot)."},
+        {type:"choice", q:"„la biblioteca“ ist …", options:["die Buchhandlung","die Bibliothek","die Bank"], a:1, hint:"Klingt fast wie im Deutschen.", explain:"la biblioteca = die Bibliothek. Achtung: die Buchhandlung heißt la librería."},
+        {type:"gap", q:"Medikamente kauft man in der Apotheke: la ___", a:["farmacia"], hint:"Klingt wie „Pharmazie“.", explain:"la farmacia = die Apotheke."},
+        {type:"truefalse", q:"„el parque“ ist der Park.", a:true, hint:"Fast wie im Deutschen.", explain:"Richtig: el parque = der Park."},
+        {type:"choice", q:"Wo kann man einen Film sehen?", options:["en el cine","en el banco","en la iglesia"], a:0, hint:"Kino …", explain:"el cine = das Kino."},
+        {type:"gap", q:"Der Supermarkt: el ___", a:["supermercado"], hint:"Markt = mercado.", explain:"el supermercado = der Supermarkt."}
+      ],
+      standard:[
+        {type:"choice", q:"Wo wartest du auf den Bus?", options:["en la parada de autobús","en el aparcamiento","en la plaza de toros"], a:0, hint:"pararse = anhalten.", explain:"la parada de autobús = die Bushaltestelle."},
+        {type:"gap", q:"Hier macht man Sport: el ___", a:["polideportivo"], hint:"Beginnt mit „poli…“ und enthält „deporte“ (Sport).", explain:"el polideportivo = das Sportzentrum / die Sporthalle."},
+        {type:"truefalse", q:"„la librería“ ist die Bibliothek.", a:false, hint:"Falscher Freund!", explain:"la librería = die Buchhandlung. Die Bibliothek ist la biblioteca."},
+        {type:"choice", q:"Welcher Ort ist KEIN Geschäft?", options:["la panadería","la frutería","el hospital"], a:2, hint:"Wo geht man hin, wenn man krank ist?", explain:"el hospital = das Krankenhaus – dort kauft man nichts ein."},
+        {type:"gap", q:"Das Einkaufszentrum: el centro ___", a:["comercial"], hint:"Klingt wie „kommerziell“.", explain:"el centro comercial = das Einkaufszentrum."},
+        {type:"choice", q:"„la plaza“ ist …", options:["der Platz","der Strand","die Straße"], a:0, hint:"Auf der Plaza Mayor trifft man sich.", explain:"la plaza = der Platz. Die Straße = la calle, der Strand = la playa."}
+      ],
+      profi:[
+        {type:"gap", q:"Hierhin geht man, wenn man krank ist: el ___", a:["hospital","centro de salud"], hint:"Das „h“ spricht man nicht.", explain:"el hospital = das Krankenhaus (auch: el centro de salud = das Gesundheitszentrum)."},
+        {type:"choice", q:"Ana quiere comprar un libro. Va a …", options:["la librería","la biblioteca","la frutería"], a:0, hint:"comprar = kaufen.", explain:"Bücher kaufen: la librería. In der biblioteca leiht man sie nur aus."},
+        {type:"choice", q:"Quiero sacar dinero. Voy al …", options:["banco","bar","barrio"], a:0, hint:"el dinero = das Geld.", explain:"Geld abheben: im banco (die Bank)."},
+        {type:"sort", q:"Bilde den Satz: „In meinem Viertel gibt es ein Sportzentrum.“", items:["En","mi","barrio","hay","un","polideportivo"], hint:"Beginne mit „En“.", explain:"En mi barrio hay un polideportivo."},
+        {type:"truefalse", q:"„el instituto“ ist eine weiterführende Schule.", a:true, hint:"Wo gehen Jugendliche in Spanien zur Schule?", explain:"Richtig: el instituto = die weiterführende Schule (z. B. das Gymnasium)."},
+        {type:"gap", q:"Hier kauft man Obst: la ___", a:["frutería","fruteria"], hint:"la fruta = das Obst. Mit Akzent auf dem i.", explain:"la frutería = der Obstladen (mit Akzent: frutería)."}
+      ]},
+    { id:"hay", icon:"🔑", title:"hay · está · están", sub:"es gibt – ist/sind (wo?)",
+      basis:[
+        {type:"choice", q:"En mi barrio ___ un parque.", options:["hay","está","están"], a:0, hint:"„un“ = unbestimmter Artikel.", explain:"hay + un/una: Es gibt einen Park."},
+        {type:"choice", q:"El parque ___ cerca de mi casa.", options:["hay","está","están"], a:1, hint:"„el parque“ = ein bestimmter Park, Einzahl.", explain:"el/la + está: Der Park ist in der Nähe."},
+        {type:"choice", q:"Las tiendas ___ en la plaza.", options:["hay","está","están"], a:2, hint:"„las tiendas“ = Mehrzahl.", explain:"los/las + están: Die Geschäfte sind am Platz."},
+        {type:"truefalse", q:"„hay“ bedeutet „es gibt“.", a:true, hint:"Das h ist stumm: [ai].", explain:"Richtig: hay = es gibt – für Einzahl und Mehrzahl."},
+        {type:"gap", q:"En mi calle ___ dos panaderías.", a:["hay"], hint:"Vor Zahlen: es gibt …", explain:"hay + Zahl: Es gibt zwei Bäckereien."},
+        {type:"gap", q:"¿Dónde ___ la farmacia?", a:["está"], hint:"Einzahl, bestimmter Ort – Akzent auf dem a (Knopf „á“).", explain:"¿Dónde está la farmacia? Ohne Akzent wäre „esta“ = „diese“."}
+      ],
+      standard:[
+        {type:"gap", q:"La biblioteca ___ al lado del instituto.", a:["está"], hint:"„la biblioteca“ = bestimmt, Einzahl. Akzent nicht vergessen!", explain:"La biblioteca está al lado del instituto."},
+        {type:"gap", q:"En el centro ___ muchos restaurantes.", a:["hay"], hint:"„muchos“ = viele, kein bestimmter Artikel.", explain:"hay + muchos/muchas: Es gibt viele Restaurants."},
+        {type:"gap", q:"Los supermercados ___ lejos.", a:["están"], hint:"Mehrzahl, bestimmter Artikel. Akzent auf dem a.", explain:"Los supermercados están lejos."},
+        {type:"choice", q:"Welcher Satz ist richtig?", options:["Hay el cine en mi barrio.","Hay un cine en mi barrio.","Está un cine en mi barrio."], a:1, hint:"Nach „hay“ kommt nie el/la/los/las.", explain:"Hay un cine en mi barrio. – hay + unbestimmter Artikel."},
+        {type:"truefalse", q:"„El hospital hay enfrente del parque.“ ist korrekt.", a:false, hint:"„El hospital“ = ein bestimmtes Krankenhaus.", explain:"Richtig wäre: El hospital está enfrente del parque."},
+        {type:"gap", q:"¿___ un banco por aquí?", a:["hay"], hint:"Frage: Gibt es hier eine Bank?", explain:"¿Hay un banco por aquí? = Gibt es hier in der Nähe eine Bank?"}
+      ],
+      profi:[
+        {type:"choice", q:"Welcher Satz ist richtig?", options:["En mi barrio están dos parques.","En mi barrio hay dos parques.","En mi barrio es dos parques."], a:1, hint:"Zahl ohne bestimmten Artikel …", explain:"hay + Zahl: En mi barrio hay dos parques."},
+        {type:"gap", q:"Perdona, ¿___ una farmacia cerca?", a:["hay"], hint:"Du suchst irgendeine Apotheke.", explain:"¿Hay una farmacia cerca? – hay + una."},
+        {type:"truefalse", q:"„Mi casa está en un barrio tranquilo.“ ist korrekt.", a:true, hint:"„mi casa“ ist ein bestimmtes Haus.", explain:"Richtig: Mi casa (bestimmt) + está. Das „un“ gehört zu „barrio“, nicht zum Subjekt."},
+        {type:"sort", q:"Bilde den Satz: „Die Bäckerei ist neben der Bank.“", items:["La","panadería","está","al","lado","del","banco"], hint:"Subjekt – está – Ortsangabe.", explain:"La panadería está al lado del banco."},
+        {type:"choice", q:"„In meinem Viertel gibt es keine Kinos.“", options:["En mi barrio no hay cines.","En mi barrio no están cines.","En mi barrio no hay los cines."], a:0, hint:"Verneinung: no vor das Verb.", explain:"En mi barrio no hay cines. – nach hay kein Artikel."},
+        {type:"gap", q:"Vivimos en Sevilla. Nuestras casas ___ en el centro.", a:["están"], hint:"„nuestras casas“ = bestimmt, Mehrzahl.", explain:"Nuestras casas están en el centro."}
+      ]},
+    { id:"donde", icon:"📍", title:"¿Dónde está?", sub:"Präpositionen · del · al",
+      basis:[
+        {type:"choice", q:"„neben“ heißt …", options:["al lado de","delante de","lejos de"], a:0, hint:"el lado = die Seite.", explain:"al lado de = neben."},
+        {type:"choice", q:"„cerca de“ heißt …", options:["weit weg von","in der Nähe von","hinter"], a:1, hint:"Gegenteil von „lejos de“.", explain:"cerca de = in der Nähe von; lejos de = weit weg von."},
+        {type:"truefalse", q:"„detrás de“ bedeutet „vor“.", a:false, hint:"Gegenteil von „delante de“.", explain:"detrás de = hinter; delante de = vor."},
+        {type:"gap", q:"de + el = ___", a:["del"], hint:"Die beiden Wörter verschmelzen.", explain:"de + el = del (z. B. al lado del parque)."},
+        {type:"choice", q:"„gegenüber von“ heißt …", options:["enfrente de","encima de","entre"], a:0, hint:"frente = Stirn / Vorderseite.", explain:"enfrente de = gegenüber von."},
+        {type:"gap", q:"La farmacia está ___ el banco y el bar. (zwischen)", a:["entre"], hint:"Ähnlich wie das französische „entre“.", explain:"entre … y … = zwischen … und …"}
+      ],
+      standard:[
+        {type:"gap", q:"El cine está al lado ___ supermercado.", a:["del"], hint:"de + el = ?", explain:"al lado del supermercado (de + el = del)."},
+        {type:"gap", q:"El parque está cerca ___ la plaza.", a:["de"], hint:"de + la verschmilzt NICHT.", explain:"cerca de la plaza – nur de + el wird zu del."},
+        {type:"choice", q:"La parada está delante ___ instituto.", options:["de el","del","de la"], a:1, hint:"el instituto ist männlich.", explain:"delante del instituto (de + el = del)."},
+        {type:"truefalse", q:"„El bar está lejos de la estación.“ = Die Bar ist weit weg vom Bahnhof.", a:true, hint:"lejos = weit.", explain:"Richtig: lejos de = weit weg von."},
+        {type:"gap", q:"Die Bank ist links vom Kino: El banco está a la izquierda ___ cine.", a:["del"], hint:"el cine → de + el.", explain:"a la izquierda del cine = links vom Kino."},
+        {type:"sort", q:"Bilde den Satz: „Das Kino ist gegenüber vom Park.“", items:["El","cine","está","enfrente","del","parque"], hint:"Subjekt – está – Präposition.", explain:"El cine está enfrente del parque."}
+      ],
+      profi:[
+        {type:"choice", q:"„Die Apotheke ist rechts von der Bäckerei.“", options:["La farmacia está a la derecha de la panadería.","La farmacia está a la izquierda de la panadería.","La farmacia hay a la derecha de la panadería."], a:0, hint:"derecha = rechts, izquierda = links.", explain:"a la derecha de = rechts von; bestimmter Ort → está."},
+        {type:"gap", q:"Mi casa está lejos ___ los supermercados.", a:["de"], hint:"Verschmilzt de mit „los“?", explain:"lejos de los supermercados – nur de + el wird zu del, de + los bleibt."},
+        {type:"truefalse", q:"„de + la“ wird zu „dela“ zusammengezogen.", a:false, hint:"Welche Verschmelzungen gibt es?", explain:"Nur de + el = del und a + el = al. „de la“ bleibt getrennt."},
+        {type:"gap", q:"Para ir ___ parque, sigue todo recto. (a + el)", a:["al"], hint:"a + el verschmilzt auch.", explain:"a + el = al: Para ir al parque … (sigue todo recto = geh geradeaus)."},
+        {type:"choice", q:"¿Dónde está la parada? – Está ___ del hospital.", options:["delante","entre","de"], a:0, hint:"„entre“ braucht zwei Orte.", explain:"Está delante del hospital = vor dem Krankenhaus."},
+        {type:"sort", q:"Bilde den Satz: „Die Bibliothek ist zwischen dem Kino und der Bank.“", items:["La","biblioteca","está","entre","el","cine","y","el","banco"], hint:"entre … y …", explain:"La biblioteca está entre el cine y el banco."}
+      ]},
+    { id:"describir", icon:"🗣️", title:"Describir mi barrio", sub:"Adjektive · mucho · me gusta(n)",
+      basis:[
+        {type:"choice", q:"„ruhig“ heißt …", options:["tranquilo","ruidoso","feo"], a:0, hint:"Klingt wie „Tranquilizer“.", explain:"tranquilo = ruhig."},
+        {type:"choice", q:"„ruidoso“ heißt …", options:["schön","laut","modern"], a:1, hint:"el ruido = der Lärm.", explain:"ruidoso = laut."},
+        {type:"gap", q:"El barrio es ___ (schön).", a:["bonito"], hint:"el barrio ist männlich → -o.", explain:"El barrio es bonito."},
+        {type:"truefalse", q:"„grande“ bedeutet „groß“.", a:true, hint:"Wie bei „Grande“ im Café.", explain:"Richtig: grande = groß."},
+        {type:"choice", q:"La plaza es …", options:["bonito","bonita","bonitos"], a:1, hint:"la plaza ist weiblich, Einzahl.", explain:"La plaza es bonita – das Adjektiv passt sich an."},
+        {type:"gap", q:"Gegenteil von „grande“: ___", a:["pequeño","pequeno"], hint:"Mit ñ (Knopf unten).", explain:"pequeño = klein (mit ñ)."}
+      ],
+      standard:[
+        {type:"choice", q:"En mi barrio hay ___ tiendas.", options:["mucho","mucha","muchas"], a:2, hint:"las tiendas = weiblich, Mehrzahl.", explain:"muchas tiendas – mucho passt sich an wie ein Adjektiv."},
+        {type:"gap", q:"Las calles son ___ (alt, historisch).", a:["antiguas","viejas"], hint:"las calles = weiblich, Mehrzahl → -as.", explain:"Las calles son antiguas (oder: viejas)."},
+        {type:"choice", q:"Me ___ los parques de mi barrio.", options:["gusta","gustan","gusto"], a:1, hint:"los parques = Mehrzahl.", explain:"Me gustan + Mehrzahl: Me gustan los parques."},
+        {type:"truefalse", q:"„Hay mucho tráfico.“ ist korrekt.", a:true, hint:"el tráfico = männlich, Einzahl.", explain:"Richtig: mucho tráfico = viel Verkehr."},
+        {type:"gap", q:"Me ___ mi barrio porque es tranquilo.", a:["gusta"], hint:"mi barrio = Einzahl.", explain:"Me gusta + Einzahl: Me gusta mi barrio."},
+        {type:"choice", q:"Los restaurantes son …", options:["caro","caros","caras"], a:1, hint:"los restaurantes = männlich, Mehrzahl.", explain:"Los restaurantes son caros (teuer)."}
+      ],
+      profi:[
+        {type:"gap", q:"En mi barrio no hay ___ (viele) zonas verdes.", a:["muchas"], hint:"las zonas = weiblich, Mehrzahl.", explain:"No hay muchas zonas verdes = Es gibt nicht viele Grünflächen."},
+        {type:"choice", q:"„Mi barrio es aburrido, no hay nada para los jóvenes.“ bedeutet:", options:["Mein Viertel ist langweilig, es gibt nichts für Jugendliche.","Mein Viertel ist lebendig, es gibt viel für Jugendliche.","Mein Viertel ist alt, es gibt keine Jugendlichen."], a:0, hint:"aburrido = langweilig, nada = nichts.", explain:"aburrido = langweilig; no hay nada = es gibt nichts."},
+        {type:"truefalse", q:"„Las casas son moderno.“ ist korrekt.", a:false, hint:"Passt das Adjektiv zu „las casas“?", explain:"Richtig wäre: Las casas son modernas."},
+        {type:"sort", q:"Bilde den Satz: „Ich mag mein Viertel, weil es viele Parks gibt.“", items:["Me","gusta","mi","barrio","porque","hay","muchos","parques"], hint:"porque = weil.", explain:"Me gusta mi barrio porque hay muchos parques."},
+        {type:"choice", q:"Welcher Satz ist richtig?", options:["En mi barrio hay muchas gente.","En mi barrio hay mucha gente.","En mi barrio hay muchos gente."], a:1, hint:"la gente ist weiblich und Einzahl!", explain:"la gente = Einzahl → mucha gente (viele Leute)."},
+        {type:"gap", q:"Lo que no me gusta: hay ___ ruido. (viel)", a:["mucho"], hint:"el ruido = männlich, Einzahl.", explain:"Hay mucho ruido = Es gibt viel Lärm."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Orte im Viertel", rows:[
+      ["el supermercado","der Supermarkt"],["la panadería","die Bäckerei"],["la frutería","der Obstladen"],["la farmacia","die Apotheke"],
+      ["el banco","die Bank"],["la biblioteca","die Bibliothek"],["la librería","die Buchhandlung"],["el cine","das Kino"],
+      ["el parque","der Park"],["la plaza","der Platz"],["la calle","die Straße"],["el instituto","die (weiterführende) Schule"],
+      ["el polideportivo","das Sportzentrum"],["el centro comercial","das Einkaufszentrum"],["la parada de autobús","die Bushaltestelle"],["el hospital","das Krankenhaus"]]},
+    {title:"hay oder está / están?", rows:[
+      ["hay + un / una / unos / Zahl / mucho …","es gibt → En mi barrio hay un cine."],
+      ["el / la / mi … + está","ist (wo?) → El cine está en la plaza."],
+      ["los / las / mis … + están","sind (wo?) → Las tiendas están cerca."],
+      ["Nie: hay + el / la / los / las","✘ Hay el cine … → ✔ Hay un cine …"]]},
+    {title:"¿Dónde está? – Wo?", rows:[
+      ["al lado de","neben"],["delante de · detrás de","vor · hinter"],["enfrente de","gegenüber von"],
+      ["cerca de · lejos de","in der Nähe von · weit weg von"],["a la derecha de · a la izquierda de","rechts von · links von"],["entre … y …","zwischen … und …"],
+      ["de + el = del · a + el = al","al lado del parque · voy al cine"],["de la · de los · de las","bleiben getrennt!"]]},
+    {title:"Mein Viertel beschreiben", rows:[
+      ["tranquilo ↔ ruidoso","ruhig ↔ laut"],["bonito ↔ feo","schön ↔ hässlich"],["grande ↔ pequeño","groß ↔ klein"],
+      ["moderno ↔ antiguo / viejo","modern ↔ alt"],["Adjektiv passt sich an","el barrio bonito · la plaza bonita · los parques bonitos · las calles bonitas"],
+      ["mucho / mucha / muchos / muchas","mucho tráfico · mucha gente · muchos bares · muchas tiendas"],
+      ["me gusta + Einzahl","Me gusta mi barrio."],["me gustan + Mehrzahl","Me gustan los parques."]]},
+    {title:"Akzente tippen", rows:[["Knöpfe unter dem Eingabefeld","á é í ó ú ñ ü ¿ ¡"],["oder Tastatur (Windows/Mac)","´ dann Buchstabe → á · ñ: Mac ⌥+n, dann n"]]}
+  ],
+  wrongMsgs: ["¡Casi! Schau dir den Tipp an.","¡Ánimo! Versuch’s noch einmal.","No pasa nada – Fehler gehören zum Lernen.","Noch nicht ganz – lies den Satz nochmal genau.","¡Tú puedes! Noch ein Versuch."],
+  rightMsgs: ["¡Muy bien! 🎉","¡Genial! 💪","¡Perfecto! ✅","¡Fenomenal! ⭐","¡Exacto! 🎯","¡Olé! 💃"],
+  levelNames: ["Recién llegado","Vecino/a","Explorador/a","Conocedor/a del barrio","Guía local","Alcalde/sa","Leyenda del barrio"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#c8102e","#f5b301","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwort">${parts[1]||""}</div><div class="accents" aria-label="Sonderzeichen">${["á","é","í","ó","ú","ñ","ü","¿","¡"].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("")}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()};document.querySelectorAll(".accents button").forEach(b=>b.onclick=()=>{const a=$("#ans");const s=a.selectionStart??a.value.length,e=a.selectionEnd??s;a.value=a.value.slice(0,s)+b.dataset.c+a.value.slice(e);a.focus();a.setSelectionRange(s+1,s+1)})}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
