@@ -2,4 +2,4 @@
 // DIESELBE Adresse kommt auch in /lib/tools-config.js (für die Werkzeuge).
 // Diese Datei liegt GANZ OBEN in deinem Repository deinname.github.io – alle Lernwelten nutzen sie.
 // Leer lassen = Seiten laufen ohne Ranking (Stufe 1).
-window.ER_API = "";
+window.ER_API = "https://script.google.com/macros/s/AKfycbwSypyCz0jVARowz3JUqMmi7ARY-V7pNLUgeekQibi3FhBbNrNeMBu88mP8SO0sZfCx/exec";
