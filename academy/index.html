@@ -359,7 +359,7 @@ const SECTIONS = [
     { icon: "🇪🇸", title: "Mi barrio", info: "Spanisch üben rund um dein Viertel – mit Level, XP und Abzeichen.", href: "/mi-barrio/", lv: ["11"], tags: ["Spanisch", "1. Lernjahr"] },
   ]},
   { id: "escape", title: "🔐 Escape Rooms", intro: "Spielt im Team gegen die Zeit – Rätsel lösen, Codes knacken, Englisch nebenbei.", items: [
-    { icon: "📸", title: "Block Family: The Lost Photo Album", info: "Findet das verlorene Fotoalbum – mit Wörtern rund um die Familie.", href: "/my-family/", lv: ["10"], tags: ["My Family", "Klasse 5", "45 Minuten"], isNew: true },
+    { icon: "📸", title: "Block Family: The Lost Photo Album", info: "Findet das verlorene Fotoalbum – mit Wörtern rund um die Familie.", href: "/my-family/", lv: ["5"], tags: ["My Family", "Klasse 5", "45 Minuten"], isNew: true },
     { icon: "🥙", title: "Grand Theft Döner 3: Tomorrow Never Döners", info: "Pläne durchkreuzen mit will & going to.", href: "/grand-theft-doener-3/", lv: ["10"], tags: ["Future", "45 Minuten"] },
     { icon: "🥙", title: "Grand Theft Döner 4: Been There, Döner That", info: "Spurensuche mit Simple Past & Present Perfect.", href: "/grand-theft-doener-4/", lv: ["10"], tags: ["Past vs. Present Perfect", "45 Minuten"] },
     { icon: "🥙", title: "Grand Theft Döner 5: Back to the Döner", info: "Das große Finale – alle Zeiten gemischt.", href: "/grand-theft-doener-5/", lv: ["10"], tags: ["alle Zeiten", "45 Minuten"] },
@@ -385,9 +385,9 @@ const SECTIONS = [
     { icon: "🥊", title: "Word Fighters", info: "Vokabel-Duell zu zweit an einem iPad – wer zuerst richtig tippt, trifft.", href: "/vokabel-duell/", lv: ["10", "11", "13", "all"], tags: ["zu zweit", "mit Sound"] },
   ]},
 ];
-const LEVELS = [["", "Alle"], ["10", "Klasse 9/10"], ["11", "Klasse 11"], ["13", "Klasse 12/13 · Abi"], ["all", "Berufsschule"]];
+const LEVELS = [["", "Alle"], ["5", "Klasse 5–8"], ["10", "Klasse 9/10"], ["11", "Klasse 11"], ["13", "Klasse 12/13 · Abi"], ["all", "Berufsschule"]];
 const TINTS = ["#ffe3e0", "#dcebff", "#dff5e8", "#fff2c9", "#ece4ff", "#d9f3f5", "#ffe6cc"];
-const LVNAME = { "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", all: "Berufsschule" };
+const LVNAME = { "5": "Klasse 5–8", "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", all: "Berufsschule" };
 
 const $ = (id) => document.getElementById(id), esc = ACA.esc;
 const S = { tab: SECTIONS[0].id, lv: "", q: "" };
