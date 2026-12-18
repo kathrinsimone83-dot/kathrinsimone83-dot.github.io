@@ -2140,7 +2140,7 @@ Object.assign(A,{scene,hero,jail});
 function unpack(p){const b=atob(p),k="DONER-72",u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^k.charCodeAt(i%k.length);return JSON.parse(new TextDecoder().decode(u));}
 const C=unpack(window.__PACK__);
 const MAIN=C.rooms, ALL=C.rooms.concat(C.bonus), NMAIN=MAIN.length, NFRAG=MAIN.filter(r=>r.fragment).length;
-const TEACHER_PIN="lehrer";      // teacher view + reset (same as in Code.gs)
+const TEACHER_PIN="lehrerin";      // teacher view + reset (same as in Code.gs)
 const SKIP_CODE="SKIP";         // teacher code: skip a room (letter yes, points no)
 const PTS={room:100,bonus:150,hint:[10,25],wrong:5};
 const LOCK_SEC=5;   // seconds the machine is jammed after a wrong answer

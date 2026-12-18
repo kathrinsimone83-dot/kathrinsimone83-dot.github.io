@@ -706,7 +706,7 @@ function tts_(b) {
    
    ========================================================================================= */
 var ER = (function () {
-const TEACHER_PIN = "lehrer";   // Start-Passwort der Lehreransicht – bitte gleich in der Lehreransicht unter „Einstellungen“ ändern
+const TEACHER_PIN = "lehrerin";   // Start-Passwort der Lehreransicht – bitte gleich in der Lehreransicht unter „Einstellungen“ ändern
 const SKIP_CODE = "SKIP";       // Start-Lehrercode (Raum überspringen)
 // Räume mit eigenem Start-Passwort / Lehrercode (alle anderen nutzen die beiden Werte oben)
 const DEFAULTS = {};   // optional: eigene Start-Passwörter pro Raum, z. B. { raum1: { pin: "geheim", skip: "WEITER" } }
@@ -1004,7 +1004,7 @@ function transcribe_(d) {
 // RANKING FÜR DOOM LOOP + WHAT'S YOURS IS MINE (TSST-Engine)
 // GET  <web-app-url>?api=tsst&room=<name>&action=teams|paused|settings
 // POST <web-app-url>?api=tsst&room=<name>  {action:"save"|"reset"|"pause"|"settings", …}
-// Lehrer-Passwort (Start: "lehrer") und Kontrollraum-Name werden in der Seite geändert.
+// Lehrer-Passwort (Start: "lehrerin") und Kontrollraum-Name werden in der Seite geändert.
 // =====================================================================================
 const TSST_LONG = { analysis: 9000, aiSummary: 600, members: 120, roomTitle: 120 };
 function tsstHash_(pw) {
@@ -1048,7 +1048,7 @@ function tsstPost_(p, d) {
     if (!id) return { ok: false };
     st.setJSON("team/" + id, t); return { ok: true };
   }
-  const curHash_ = () => { const c = st.getJSON("settings"); return c && c.pwHash ? c.pwHash : tsstHash_("lehrer"); };
+  const curHash_ = () => { const c = st.getJSON("settings"); return c && c.pwHash ? c.pwHash : tsstHash_("lehrerin"); };
   if (d.action === "reset") {   /* nur mit dem Schlüssel der angemeldeten Lehrkraft */
     if (String(d.pin || "") !== curHash_()) return { ok: false };
     st.remove(st.keys("team/")); st.setJSON("paused", {}); return { ok: true };
@@ -1061,7 +1061,7 @@ function tsstPost_(p, d) {
   }
   if (d.action === "settings") {
     const cur = st.getJSON("settings");
-    const curHash = cur && cur.pwHash ? cur.pwHash : tsstHash_("lehrer");
+    const curHash = cur && cur.pwHash ? cur.pwHash : tsstHash_("lehrerin");
     if (d.oldHash !== curHash) return { ok: false, error: "password" };
     if (!/^[0-9a-f]{16}$/.test(String(d.pwHash))) return { ok: false, error: "hash" };
     st.setJSON("settings", { name: String(d.name || "").slice(0, 60), pwHash: d.pwHash, skip: String(d.skip || "").slice(0, 80) });
